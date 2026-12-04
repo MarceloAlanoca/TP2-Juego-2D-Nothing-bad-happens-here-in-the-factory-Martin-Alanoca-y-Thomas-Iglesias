@@ -51,6 +51,9 @@ public class GameManager
     private string _puertaOrigen;            // "maquina", "vestuario" o "jardin": por dónde entramos
     private float _bloqueoPuertas;           // tiempo en que no se pueden usar puertas
 
+    //Notas SalaT
+    private CuartoT _CuartoT;
+
     // private bool _jugadorDetectadoAnteriormente = false;
     // private bool _colisionAnterior = false;
 

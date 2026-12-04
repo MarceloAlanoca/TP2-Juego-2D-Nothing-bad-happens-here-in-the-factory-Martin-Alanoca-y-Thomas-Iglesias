@@ -18,6 +18,7 @@ public class PlantaPB : Scene
         Mapa.AgregarMurosLaterales();
         Mapa.AgregarPuerta("maquina",   new Rectangle(Mapa.AnchoTotal - 580, 240, 118, 257));
         Mapa.AgregarPuerta("vestuario", new Rectangle(Mapa.AnchoTotal - 330, 240, 118, 257));
+        Mapa.AgregarPuerta("CuartoT", new Rectangle(Mapa.AnchoTotal - 700, 240, 118, 257));
         if (notaVista)
         {
             Mapa.AgregarZona("escritorio",new Rectangle(190,400,100,90));
