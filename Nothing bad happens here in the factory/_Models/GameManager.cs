@@ -31,6 +31,9 @@ public class GameManager
     // private Guard _guard;
     private Player _player;
 
+    // ---------------- Iluminación ----------------
+    private Iluminacion _iluminacion;        // oscurece la escena con luz alrededor del jugador
+
     // ---------------- Llave de la oficina ----------------
     private Texture2D llaveOficina;
     private bool _tieneLlave = false;        // true cuando ya la recogimos
@@ -48,11 +51,8 @@ public class GameManager
     private Scene _escenario;                // escenario actual (PlantaPB, SalaMaq, etc.)
     private readonly Dictionary<string, BotonE> _botones = new();   // un aviso "E" por puerta o zona
     private string _puertaUsada;             // puerta apretada en este frame (se procesa al final)
-    private string _puertaOrigen;            // "maquina", "vestuario" o "jardin": por dónde entramos
+    private string _puertaOrigen;            // "maquina", "vestuario", "jardin" o "CuartoT": por dónde entramos
     private float _bloqueoPuertas;           // tiempo en que no se pueden usar puertas
-
-    //Notas SalaT
-    private CuartoT _CuartoT;
 
     // private bool _jugadorDetectadoAnteriormente = false;
     // private bool _colisionAnterior = false;
@@ -151,7 +151,7 @@ public class GameManager
         }
     }
 
-    // Se llama al cruzar la puerta "fin" del jardín.
+    // Se llama al cruzar la puerta "fin".
     private void Ganar()
     {
         LimpiarAvisos();
@@ -466,8 +466,18 @@ public class GameManager
                 CambiarEscenario(new Jardin(), new Vector2(400, 440));
                 break;
 
+            case "CuartoT":
+                _puertaOrigen = "CuartoT";
+                CambiarEscenario(new CuartoT(), new Vector2(500, 440));
+                break;
+
+            case "elec":
+                _puertaOrigen = "elec";
+                CambiarEscenario(new Elec(), new Vector2(400, 440));
+                break;
+
             case "fin":
-                // Puerta final del jardín: se gana la partida.
+                // Puerta final: se gana la partida.
                 Ganar();
                 break;
 
@@ -540,6 +550,15 @@ public class GameManager
             _pixel.SetData(new[] { Color.White });
         }
 
+        // Crear la iluminación la primera vez.
+        if (_iluminacion == null)
+        {
+            _iluminacion = new Iluminacion(
+                GLobals.SpriteBatch.GraphicsDevice,
+                radio: 220
+            );
+        }
+
         // Dibujar mapa.
         _mapa.Draw();
 
@@ -573,6 +592,12 @@ public class GameManager
 
         // Dibujar interfaz sin transformación de cámara.
         sb.Begin(samplerState: SamplerState.PointClamp);
+
+        // Iluminación: oscurece toda la escena con una luz alrededor del jugador.
+        // Va antes de la interfaz para que el temporizador, la llave y los minijuegos no se oscurezcan.
+        // Para oscurecer solo algunas salas: if (_escenario is CuartoT) { ... }
+        Vector2 centroJugador = _player.Hitbox.Centro;
+        _iluminacion.Draw(sb, new Vector2(centroJugador.X - _mapa.Camara, centroJugador.Y));
 
         // Mostrar la llave en la esquina cuando ya la tenemos.
         // Está más abajo que el temporizador para que no se pisen.

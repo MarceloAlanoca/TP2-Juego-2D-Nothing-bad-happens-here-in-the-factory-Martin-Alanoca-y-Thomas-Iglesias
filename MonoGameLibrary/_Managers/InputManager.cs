@@ -15,5 +15,7 @@ public static class InputManager
 
         if(keyboardState.IsKeyDown(Keys.A)) _direction.X -= 1;
         if(keyboardState.IsKeyDown(Keys.D)) _direction.X += 1;
+        if(keyboardState.IsKeyDown(Keys.W)) _direction.Y -= 1;
+        if(keyboardState.IsKeyDown(Keys.S)) _direction.Y += 1;
     }
 }

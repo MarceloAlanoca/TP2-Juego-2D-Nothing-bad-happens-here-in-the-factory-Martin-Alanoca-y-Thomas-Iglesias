@@ -16,6 +16,10 @@ public class Player
     private readonly AnimationManager _anims = new();
     public CuadradoColision Hitbox = new CuadradoColision(new Vector2(25, 20), new Vector2(60, 20));
 
+    // Punto desde donde sale la luz: el centro del sprite (aprox. 110 x 144).
+    // Ajusta 55 y 72 si la luz no queda centrada en el personaje.
+    public Vector2 CentroLuz => _position + new Vector2(55, 72);
+
     public Player(Vector2 position, TileMap Mapa)
     {
         _position = position;
@@ -59,6 +63,7 @@ public class Player
 
         if (InputManager.Direction.X > 0.01f) _dirX = 1f;
         else if (InputManager.Direction.X < -0.01f) _dirX = -1f;
+        
 
         _anims.Update(InputManager.Direction, gameTime);
     }

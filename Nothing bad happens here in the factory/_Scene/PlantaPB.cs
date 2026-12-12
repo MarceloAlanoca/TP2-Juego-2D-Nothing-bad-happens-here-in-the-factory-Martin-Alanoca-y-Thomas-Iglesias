@@ -5,10 +5,12 @@ namespace Nothing_bad_happens_here_in_the_factory;
 public class PlantaPB : Scene
 {
     private bool notaVista;
+
     public PlantaPB(bool n)
     {
         notaVista = n;
     }
+
     public override void Cargar()
     {
         Mapa.Cargar(
@@ -18,10 +20,12 @@ public class PlantaPB : Scene
         Mapa.AgregarMurosLaterales();
         Mapa.AgregarPuerta("maquina",   new Rectangle(Mapa.AnchoTotal - 580, 240, 118, 257));
         Mapa.AgregarPuerta("vestuario", new Rectangle(Mapa.AnchoTotal - 330, 240, 118, 257));
-        Mapa.AgregarPuerta("CuartoT", new Rectangle(Mapa.AnchoTotal - 700, 240, 118, 257));
+        // Ajusta este valor para que quede sobre la puerta dibujada en el fondo.
+        Mapa.AgregarPuerta("CuartoT",   new Rectangle(Mapa.AnchoTotal - 130, 300, 118, 257));
+
         if (notaVista)
         {
-            Mapa.AgregarZona("escritorio",new Rectangle(190,400,100,90));
+            Mapa.AgregarZona("escritorio", new Rectangle(190, 400, 100, 90));
         }
     }
 }

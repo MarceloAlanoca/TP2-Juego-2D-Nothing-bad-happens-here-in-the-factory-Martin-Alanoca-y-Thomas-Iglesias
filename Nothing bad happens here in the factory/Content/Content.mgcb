@@ -26,6 +26,19 @@
 /processorParam:Version=3.8.5.1
 /build:Assets/Boton/BotonE-Sheet.png
 
+#begin Assets/Boton/Flecha-Sheet.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:Assets/Boton/Flecha-Sheet.png
+
 #begin Assets/CajaFusibles.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -103,6 +116,32 @@
 /processorParam:TextureFormat=Color
 /processorParam:Version=3.8.6.1
 /build:Assets/nota.png
+
+#begin Fondos/Elec/SalaElec_1.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:Fondos/Elec/SalaElec_1.png
+
+#begin Fondos/Elec/SalaElec_2-Sheet.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:Fondos/Elec/SalaElec_2-Sheet.png
 
 #begin Fondos/FondoDerrota.png
 /importer:TextureImporter

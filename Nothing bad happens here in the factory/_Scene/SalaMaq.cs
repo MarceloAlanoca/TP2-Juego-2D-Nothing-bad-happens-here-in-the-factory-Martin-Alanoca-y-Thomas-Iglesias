@@ -9,7 +9,7 @@ public class SalaMaq : Scene
 {
     private Texture2D _cajaFusibles;
     private Rectangle muro = new Rectangle(700, 320, 100, 170);
-     public Rectangle LlaveRect =  new Rectangle(1000, 320, 100, 170);
+    public Rectangle LlaveRect =  new Rectangle(1000, 320, 100, 170);
     public override void Cargar()
     {
         _cajaFusibles = GLobals.Content.Load<Texture2D>("Assets/CajaFusibles");
@@ -20,7 +20,7 @@ public class SalaMaq : Scene
         
 
         Mapa.AgregarMurosLaterales();
-        Mapa.AgregarPuerta("salida", new Rectangle(100, 240, 118, 257));
+        Mapa.AgregarPuerta("salida", new Rectangle(500, 240, 118, 257));
         Mapa.AgregarZona("cables", new Rectangle(600, 320, 100, 170));
         Mapa.AgregarZona("llave", LlaveRect);
         Mapa.AgregarMuro(muro);
