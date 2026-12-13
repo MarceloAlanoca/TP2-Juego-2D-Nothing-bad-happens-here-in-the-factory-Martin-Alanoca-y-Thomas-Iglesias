@@ -14,7 +14,6 @@ namespace Nothing_bad_happens_here_in_the_factory._Managers;
 // Controla todo el flujo del juego: menú, partida, victoria y derrota.
 public class GameManager
 {
-    private const float TiempoTotal = 60f;   // segundos para completar el juego
 
     // ---------------- Pantallas ----------------
     private InitGame _inicio;                // pantalla de inicio (menú)
@@ -43,7 +42,7 @@ public class GameManager
     private bool notaVista;                  // ya se leyó (desaparece del mapa)
     private bool notaActiva;                 // se está mostrando en pantalla ahora
 
-    // Puerta al jardín (se crea al usar el escritorio).
+    // Puerta al pasillo (se crea al usar el escritorio).
     private bool _puertaOficinaAbierta;
     private readonly Rectangle _rectPuertaOficina = new Rectangle(40, 240, 118, 257);
 
@@ -135,10 +134,6 @@ public class GameManager
         _bloqueoPuertas = 0.5f;
         _cajaAbierta = false;
 
-        // Arrancar el temporizador.
-        _tiempoRestante = TiempoTotal;
-        _labelTiempo.Visual.Visible = true;
-
         _estado = Estado.Juego;
     }
 
@@ -179,25 +174,6 @@ public class GameManager
         Gum.GumService.Default.Update(gt);
 
         KeyboardState teclado = Keyboard.GetState();
-
-        // Temporizador: sigue corriendo aunque haya un minijuego o la nota abiertos.
-        if (_estado == Estado.Juego)
-        {
-            _tiempoRestante -= (float)gt.ElapsedGameTime.TotalSeconds;
-
-            // Se acabó el tiempo: derrota.
-            if (_tiempoRestante <= 0)
-            {
-                _tiempoRestante = 0;
-                Perder();
-                _tecladoAnterior = teclado;
-                return;
-            }
-
-            // Mostrar el tiempo como minutos:segundos (se redondea hacia arriba).
-            int segundos = (int)MathF.Ceiling(_tiempoRestante);
-            _labelTiempo.Text = $"{segundos / 60}:{segundos % 60:00}";
-        }
 
         // Pausar el juego mientras la caja está abierta.
         if (_cajaAbierta)
@@ -370,7 +346,7 @@ public class GameManager
             _player.Hitbox.Intersecta(zonaEscritorio))
         {
             _puertaOficinaAbierta = true;
-            _mapa.AgregarPuerta("jardin", _rectPuertaOficina);
+            _mapa.AgregarPuerta("CuartoT",   new Rectangle(_mapa.AnchoTotal - 130, 300, 118, 257));
 
             if (_botones.TryGetValue("escritorio", out var botonEscritorio))
             {
@@ -501,14 +477,14 @@ public class GameManager
         // (la planta se crea de cero cada vez que se entra).
         if (_escenario is PlantaPB && _puertaOficinaAbierta)
         {
-            _mapa.AgregarPuerta("jardin", _rectPuertaOficina);
+            _mapa.AgregarPuerta("CuartoT",   new Rectangle(_mapa.AnchoTotal - 130, 300, 118, 257));
         }
 
         // Si hay una puerta de destino, aparecer frente a ella.
         if (puertaAparicion != null &&
             _mapa.Puertas.TryGetValue(puertaAparicion, out Rectangle puerta))
         {
-            posicionJugador = new Vector2(puerta.Center.X - 40, 440);
+            posicionJugador = new Vector2(puerta.Center.X - 60, 440);
         }
 
         _player.IrA(_mapa, posicionJugador);

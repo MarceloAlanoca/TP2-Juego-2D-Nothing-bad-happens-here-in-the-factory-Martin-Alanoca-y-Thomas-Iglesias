@@ -143,9 +143,9 @@ public class juegoCables
                     conectados[primerCable] = true;
                     conectados[CableSeleccionado] = true;
                     ComprobarJuego();
+                    primerCable = -1;
                 }
 
-                primerCable = -1;
             }
         }
     }
@@ -156,12 +156,12 @@ public class juegoCables
         {
             Vector2 inicio = new Vector2(
                 cables[conexion.Item1].X,
-                cables[conexion.Item1].Y
+                cables[conexion.Item1].Y-20
             );
 
             Vector2 final = new Vector2(
-                cables[conexion.Item2].X,
-                cables[conexion.Item2].Y
+                cables[conexion.Item2].X-40,
+                cables[conexion.Item2].Y-20
             );
 
             Vector2 diferencia = final - inicio;
