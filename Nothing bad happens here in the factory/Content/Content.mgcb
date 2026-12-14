@@ -325,3 +325,38 @@
 /processorParam:Version=3.8.5.1
 /build:Fondos/Vestuarios/Vestidores.png
 
+#begin Sounds/sonido_escritorio.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_escritorio.wav
+
+#begin Sounds/sonido_estatica.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_estatica.wav
+
+#begin Sounds/sonido_nota.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_nota.wav
+
+#begin Sounds/sonido_puerta.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_puerta.wav
+
+#begin Sounds/sonido_puertabloqueada.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_puertabloqueada.wav
+

@@ -76,13 +76,7 @@ public class GameManager
         _derrota = new PantallaDerrota();
         _derrota.OnRejugar = IniciarJuego;       // botón "Volver a jugar"
 
-        // Texto del temporizador, arriba a la izquierda.
-        _labelTiempo = new Label();
-        _labelTiempo.Visual.AddToRoot();
-        _labelTiempo.Visual.X = 10;
-        _labelTiempo.Visual.Y = 10;
-        _labelTiempo.Text = "1:00";
-        _labelTiempo.Visual.Visible = false;     // arranca oculto
+       SonidoManager.Cargar();                   // carga todos los sonidos
     }
 
     // Empieza (o reinicia) la partida desde cero.
@@ -172,12 +166,15 @@ public class GameManager
     {
         InputManager.Update();
         Gum.GumService.Default.Update(gt);
+        SonidoManager.Update(gt);
 
         KeyboardState teclado = Keyboard.GetState();
 
         // Pausar el juego mientras la caja está abierta.
         if (_cajaAbierta)
         {
+            SonidoManager.Reproducir("escritorio",true);
+            SonidoManager.Reproducir("estatica");
             bool presionoEnter =
                 teclado.IsKeyDown(Keys.Enter) &&
                 _tecladoAnterior.IsKeyUp(Keys.Enter);
@@ -186,7 +183,9 @@ public class GameManager
             if (presionoEnter)
             {
                 _cajaAbierta = false;
+                SonidoManager.detener("estatica");
                 _cables.Cerrar();
+                SonidoManager.Reproducir("escritorio");
             }
             else
             {
@@ -198,7 +197,9 @@ public class GameManager
             {
                 if (_escenario is SalaMaq s) s.eliminarMuro();
                 _cajaAbierta = false;
+                SonidoManager.detener("estatica");
                 _cables.Cerrar();
+                SonidoManager.Reproducir("escritorio");
             }
 
             _tecladoAnterior = teclado;
@@ -211,11 +212,13 @@ public class GameManager
             bool presionoEnter =
                 teclado.IsKeyDown(Keys.Enter) &&
                 _tecladoAnterior.IsKeyUp(Keys.Enter);
+                SonidoManager.Reproducir("nota",true);
 
             if (presionoEnter)
             {
                 notaActiva = false;
             }
+
 
             _tecladoAnterior = teclado;
             return;
@@ -257,6 +260,7 @@ public class GameManager
                 if (nombre == "vestuario" && !_tieneLlave)
                 {
                     Console.WriteLine("La puerta está cerrada con llave.");
+                    SonidoManager.Reproducir("puertabloqueada");
                 }
                 else
                 {
@@ -345,6 +349,7 @@ public class GameManager
             _mapa.Zonas.TryGetValue("escritorio", out Rectangle zonaEscritorio) &&
             _player.Hitbox.Intersecta(zonaEscritorio))
         {
+            SonidoManager.Reproducir("escritorio");
             _puertaOficinaAbierta = true;
             _mapa.AgregarPuerta("CuartoT",   new Rectangle(_mapa.AnchoTotal - 130, 300, 118, 257));
 
@@ -462,6 +467,7 @@ public class GameManager
                 CambiarEscenario(new PlantaPB(notaVista), new Vector2(200, 440), _puertaOrigen);
                 break;
         }
+        SonidoManager.Reproducir("puerta");
     }
 
     // Cambiar de escenario.
