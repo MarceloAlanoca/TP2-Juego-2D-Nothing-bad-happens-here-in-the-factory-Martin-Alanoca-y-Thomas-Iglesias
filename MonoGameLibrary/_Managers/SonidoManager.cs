@@ -26,6 +26,13 @@ public static class SonidoManager
     // Diccionario que almacena las instancias para poder detener los sonidos.
     private static readonly Dictionary<string, SoundEffectInstance> _instancias = new();
 
+    // para regular el volumen en el menu de opciones
+    public static float Volumen
+    {
+        get => SoundEffect.MasterVolume;
+        set => SoundEffect.MasterVolume = MathHelper.Clamp(value, 0f, 1f);
+    }
+
     public static void Cargar()
     {
         // Carga todos los sonidos.
@@ -55,7 +62,7 @@ public static class SonidoManager
                 if (_instancias.TryGetValue(nombre, out var instancia))
                 {
                     // Establece el volumen.
-                    instancia.Volume = 0.3f;
+                    instancia.Volume = 1f;
 
                     // Reproduce el sonido una sola vez.
                     instancia.Play();

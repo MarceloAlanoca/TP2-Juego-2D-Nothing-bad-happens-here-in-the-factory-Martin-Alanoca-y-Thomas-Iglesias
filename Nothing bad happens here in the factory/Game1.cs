@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary;
@@ -11,22 +12,33 @@ public class Game1 : Core
 {
     private GameManager _gameManager;
 
-    public Game1() : base("Nothing bad happens here in the factory", 720, 600, false)
+    public Game1() : base(
+        "Nothing bad happens here in the factory",
+        720,
+        600,
+        false
+    )
     {
     }
 
     protected override void Initialize()
     {
-        base.Initialize();                   // ejecuta LoadContent y crea el SpriteBatch
-        GLobals.SpriteBatch = SpriteBatch;
+        // Inicializamos Core.
+        base.Initialize();
     }
 
     protected override void LoadContent()
     {
+        // Guardamos Content.
         GLobals.Content = Content;
 
-        Gum.GumService.Default.Initialize(this);   // una sola vez, antes del GameManager
+        // Guardamos el SpriteBatch que creó Core.
+        GLobals.SpriteBatch = SpriteBatch;
 
+        // Inicializamos Gum.
+        Gum.GumService.Default.Initialize(this);
+
+        // Inicializamos el administrador del juego.
         _gameManager = new GameManager();
         _gameManager.Init();
 
@@ -36,10 +48,14 @@ public class Game1 : Core
     protected override void Update(GameTime gameTime)
     {
         GLobals.Update(gameTime);
+
         _gameManager.Update(gameTime);
 
-        if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
+        if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed ||
+            Keyboard.GetState().IsKeyDown(Keys.RightAlt))
+        {
             Exit();
+        }
 
         base.Update(gameTime);
     }
@@ -49,13 +65,14 @@ public class Game1 : Core
         GraphicsDevice.Clear(Color.Black);
 
         SpriteBatch.Begin(samplerState: SamplerState.PointClamp);
+
         _gameManager.Draw(gameTime);
+
         SpriteBatch.End();
 
-        Gum.GumService.Default.Draw();   // fuera del Begin/End
+        Gum.GumService.Default.Draw();
 
         base.Draw(gameTime);
     }
 }
-
 

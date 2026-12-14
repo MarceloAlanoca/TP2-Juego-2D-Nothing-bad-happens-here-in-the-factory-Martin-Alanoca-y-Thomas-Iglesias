@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Nothing_bad_happens_here_in_the_factory._Managers;
 using Nothing_bad_happens_here_in_the_factory.Models;
 
 namespace Nothing_bad_happens_here_in_the_factory;
@@ -88,7 +89,7 @@ public class juegoCables
     JuegoCompletado = true;
 }
 
-    public void Update(KeyboardState actual, KeyboardState anterior)
+    public void Update(KeyboardState actual, KeyboardState anterior, bool opcionesAbiertas)
     {
         bool Apretada(Keys k) =>
             actual.IsKeyDown(k) && anterior.IsKeyUp(k);
@@ -112,8 +113,14 @@ public class juegoCables
 
         _posicionBoton = cables[CableSeleccionado];
 
-        _botonE.Update(true, _posicionBoton);
-
+        if (!opcionesAbiertas)
+        {
+            _botonE.Update(true, _posicionBoton);
+        }
+        else
+        {
+            _botonE.Update(false, _posicionBoton);
+        }
         // Seleccionar y conectar cables con E.
         if (Apretada(Keys.E))
         {

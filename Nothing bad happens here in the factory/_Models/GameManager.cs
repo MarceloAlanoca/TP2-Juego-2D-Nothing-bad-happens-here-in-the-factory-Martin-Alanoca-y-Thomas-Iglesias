@@ -22,10 +22,6 @@ public class GameManager
     public TileMap _mapa;                    // mapa del escenario actual
     // private readonly DetectionManager _detection = new();
 
-    // ---------------- Temporizador ----------------
-    private float _tiempoRestante;           // segundos que quedan
-    private Label _labelTiempo;              // texto del temporizador (Gum)
-
     private Texture2D _pixel;                // textura blanca de 1x1 para dibujar fondos y líneas
     // private Guard _guard;
     private Player _player;
@@ -60,8 +56,9 @@ public class GameManager
     private KeyboardState _tecladoAnterior;  // teclado del frame anterior (para detectar pulsaciones)
 
     // Estados posibles del juego.
-    private enum Estado { Menu, Juego, Victoria, Derrota }
+    private enum Estado { Menu, Juego, Victoria, Derrota, Opciones }
     private Estado _estado = Estado.Menu;
+    private Estado _estadoAnteriorOpciones;
 
     // Se llama una sola vez al abrir el juego: crea las pantallas y el temporizador.
     public void Init()
@@ -69,6 +66,14 @@ public class GameManager
         _inicio = new InitGame();
         _inicio.Init();
         _inicio.OnIniciar = IniciarJuego;        // botón "Iniciar"
+        
+        _inicio.OnAbrirOpciones = () =>
+        {
+            _estadoAnteriorOpciones = Estado.Menu;
+            _estado = Estado.Opciones;
+        };
+
+        _inicio.OnVolverOpciones = CerrarOpciones;
 
         _victoria = new PantallaVictoria();
         _victoria.OnRejugar = IniciarJuego;      // botón "Volver a jugar"
@@ -146,7 +151,6 @@ public class GameManager
         LimpiarAvisos();
         _cajaAbierta = false;
         notaActiva = false;
-        _labelTiempo.Visual.Visible = false;
         _estado = Estado.Victoria;
         _victoria.Mostrar();
     }
@@ -157,9 +161,28 @@ public class GameManager
         LimpiarAvisos();
         _cajaAbierta = false;
         notaActiva = false;
-        _labelTiempo.Visual.Visible = false;
         _estado = Estado.Derrota;
         _derrota.Mostrar();
+    }
+    // Abre las opciones durante la partida.
+    private void AbrirOpciones()
+    {
+        _estadoAnteriorOpciones = Estado.Juego;
+
+        // Ocultar todos los avisos E.
+        LimpiarAvisos();
+
+        _inicio.MostrarOpciones(false);
+
+        _estado = Estado.Opciones;
+    }
+
+    // Cierra las opciones y vuelve al estado anterior.
+    private void CerrarOpciones()
+    {
+        _inicio.CerrarOpciones();
+
+        _estado = _estadoAnteriorOpciones;
     }
 
     public void Update(GameTime gt)
@@ -170,9 +193,28 @@ public class GameManager
 
         KeyboardState teclado = Keyboard.GetState();
 
+        // Detectar si se acaba de presionar Escape.
+        bool presionoEsc = teclado.IsKeyDown(Keys.Escape) &&  _tecladoAnterior.IsKeyUp(Keys.Escape);
+
+        // Si estamos en opciones, Escape también permite volver.
+        
+            if (presionoEsc)
+            {
+                if (_estado == Estado.Opciones)
+                {
+                    CerrarOpciones();
+                }
+                else if(_estado == Estado.Juego)
+                {
+                    AbrirOpciones();
+                }
+                _tecladoAnterior = teclado;
+                return;
+            }
         // Pausar el juego mientras la caja está abierta.
         if (_cajaAbierta)
         {
+            bool opcionesAbiertas = _estado == Estado.Opciones;
             SonidoManager.Reproducir("escritorio",true);
             SonidoManager.Reproducir("estatica");
             bool presionoEnter =
@@ -189,7 +231,7 @@ public class GameManager
             }
             else
             {
-                _cables.Update(teclado, _tecladoAnterior);
+                _cables.Update(teclado, _tecladoAnterior,opcionesAbiertas);
             }
 
             // Al completar los cables se elimina el muro y se cierra la caja.
@@ -507,6 +549,14 @@ public class GameManager
             _inicio.Draw();
             return;
         }
+        // Si las opciones se abrieron desde el menú,
+        // se sugue mostrando el fondo del menú principal.
+        if (_estado == Estado.Opciones &&
+            _estadoAnteriorOpciones == Estado.Menu)
+        {
+            _inicio.Draw();
+            return;
+        }
 
         if (_estado == Estado.Victoria)
         {
@@ -621,6 +671,17 @@ public class GameManager
                 sb.GraphicsDevice.Viewport
             );
         }
+        // Si las opciones se abrieron durante la partida,
+        // dibujamos el panel encima del escenario.
+        if (_estado == Estado.Opciones &&
+            _estadoAnteriorOpciones == Estado.Juego)
+        {
+            _inicio.DibujarPanelOpciones();
+        }
+
+        // Dejar SpriteBatch preparado para Game1.
+        sb.End();
+        sb.Begin(samplerState: SamplerState.PointClamp);
 
         // Dejar SpriteBatch preparado para Game1.
         sb.End();

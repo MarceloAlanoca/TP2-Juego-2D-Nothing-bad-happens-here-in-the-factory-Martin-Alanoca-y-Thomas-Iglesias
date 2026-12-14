@@ -1,3 +1,4 @@
+
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -16,13 +17,16 @@ public class Core : Game
     public static new GraphicsDevice GraphicsDevice { get; private set; }
 
     public static SpriteBatch SpriteBatch { get; private set; }
+
     public static new ContentManager Content { get; private set; }
 
     public Core(string title, int width, int height, bool fullScreen)
     {
         if (s_instance != null)
         {
-            throw new InvalidOperationException($"Only a single Core instance can be created");
+            throw new InvalidOperationException(
+                "Only a single Core instance can be created"
+            );
         }
 
         s_instance = this;
@@ -38,7 +42,6 @@ public class Core : Game
         Window.Title = title;
 
         Content = base.Content;
-
         Content.RootDirectory = "Content";
 
         IsMouseVisible = true;
@@ -46,11 +49,13 @@ public class Core : Game
 
     protected override void Initialize()
     {
-        base.Initialize();
-
+        // Guardamos el dispositivo gráfico.
         GraphicsDevice = base.GraphicsDevice;
 
-        // Create the sprite batch instance.
+        // Creamos el SpriteBatch antes de inicializar el resto.
         SpriteBatch = new SpriteBatch(GraphicsDevice);
+
+        // Ahora continuamos con la inicialización de MonoGame.
+        base.Initialize();
     }
 }
