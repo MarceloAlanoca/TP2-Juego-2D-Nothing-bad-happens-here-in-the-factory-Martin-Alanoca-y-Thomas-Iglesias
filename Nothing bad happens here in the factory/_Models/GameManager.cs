@@ -113,7 +113,7 @@ public class GameManager
         LimpiarAvisos();
 
         // Escenario inicial.
-        _escenario = new PlantaPB(notaVista);
+        _escenario = new CuartoT();
         _escenario.Cargar();
 
         _mapa = _escenario.Mapa;
@@ -155,6 +155,7 @@ public class GameManager
 
         _cajaAbierta = false;
         codigoPuerta = false;
+        SonidoManager.IniciarAmbiente();
 
         _estado = Estado.Juego;
     }
@@ -251,9 +252,9 @@ public class GameManager
         }
 
         // ---------------- Minijuego de código ----------------
-
         if (codigoPuerta)
         {
+            SonidoManager.detener("pasos");
             bool opcionesAbiertas = _estado == Estado.Opciones;
 
             bool presionoEnter =
@@ -263,6 +264,7 @@ public class GameManager
             if (presionoEnter)
             {
                 codigoPuerta = false;
+                SonidoManager.Reproducir("escritorio");
                 _juegoCodigo.Cerrar();
             }
             else
@@ -274,7 +276,7 @@ public class GameManager
             {
                 codigoPuerta = false;
                 codigoCompleto = true;
-
+                SonidoManager.Reproducir("escritorio");
                 _juegoCodigo.Cerrar();
 
                 _mapa.Zonas.Remove("panel");
@@ -292,6 +294,8 @@ public class GameManager
 
         if (_palancaAbierta)
         {
+            SonidoManager.detener("pasos");
+            SonidoManager.Reproducir("escritorio",true);
             bool presionoEnter =
                 teclado.IsKeyDown(Keys.Enter) &&
                 _tecladoAnterior.IsKeyUp(Keys.Enter);
@@ -299,6 +303,7 @@ public class GameManager
             if (presionoEnter)
             {
                 _palancaAbierta = false;
+                SonidoManager.Reproducir("escritorio");
                 _juegoPalanca.Cerrar();
             }
             else
@@ -310,7 +315,7 @@ public class GameManager
             {
                 _palancaAbierta = false;
                 luzRestaurada = true;
-
+                SonidoManager.Reproducir("luz");
                 _juegoPalanca.Cerrar();
             }
 
@@ -333,7 +338,7 @@ public class GameManager
         if (_cajaAbierta)
         {
             bool opcionesAbiertas = _estado == Estado.Opciones;
-
+            SonidoManager.detener("pasos");
             SonidoManager.Reproducir("escritorio", true);
             SonidoManager.Reproducir("estatica");
 

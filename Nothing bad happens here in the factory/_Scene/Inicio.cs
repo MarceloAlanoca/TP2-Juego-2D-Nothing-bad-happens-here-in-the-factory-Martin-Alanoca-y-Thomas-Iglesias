@@ -79,6 +79,7 @@ public class InitGame
 
         var iniciarVisual = (ButtonVisual)iniciar.Visual;
         iniciarVisual.ForegroundColor = Color.Black;
+        iniciarVisual.BackgroundColor = Color.Gray;
 
         iniciar.Click += (sender, args) =>
         {
@@ -94,6 +95,7 @@ public class InitGame
 
         var opcionesVisual = (ButtonVisual)opciones.Visual;
         opcionesVisual.ForegroundColor = Color.Black;
+        opcionesVisual.BackgroundColor = Color.Gray;
 
         opciones.Click += (sender, args) =>
         {
@@ -130,19 +132,19 @@ public class InitGame
         var tituloVisual = (LabelVisual)titulo.Visual;
         tituloVisual.Color = Color.Black;
 
-        // Etiqueta del volumen.
+        // Etiqueta del volumen de efectos.
         var volumenLabel = new Label();
-        volumenLabel.Text = "Volumen general";
+        volumenLabel.Text = "efectos de sonido";
 
         var volumenVisual = (LabelVisual)volumenLabel.Visual;
         volumenVisual.Color = Color.Black;
 
-        // Barra de volumen.
+        // Barra de volumen de efectos.
         var volumen = new Slider();
 
         volumen.Minimum = 0;
         volumen.Maximum = 1;
-        volumen.Value = 0.5;
+        volumen.Value = 0.5f;
 
         volumen.Visual.Width = 260;
         volumen.Visual.Height = 35;
@@ -150,6 +152,28 @@ public class InitGame
         volumen.ValueChanged += (sender, args) =>
         {
             SonidoManager.Volumen = (float)volumen.Value;
+        };
+
+        // Etiqueta del volumen ambiente.
+        var ambienteLabel = new Label();
+        ambienteLabel.Text = "sonido ambiente";
+
+        var ambienteVisual = (LabelVisual)ambienteLabel.Visual;
+        ambienteVisual.Color = Color.Black;
+
+        // Barra de volumen ambiente.
+        var ambiente = new Slider();
+
+        ambiente.Minimum = 0;
+        ambiente.Maximum = 1;
+        ambiente.Value = 0.5f;
+
+        ambiente.Visual.Width = 260;
+        ambiente.Visual.Height = 35;
+
+        ambiente.ValueChanged += (sender, args) =>
+        {
+            SonidoManager.VolumenAmbiente = (float)ambiente.Value;
         };
 
         // Botón Volver.
@@ -161,6 +185,7 @@ public class InitGame
 
         var volverVisual = (ButtonVisual)volver.Visual;
         volverVisual.ForegroundColor = Color.Black;
+        volverVisual.BackgroundColor = Color.Gray;
 
         volver.Click += (sender, args) =>
         {
@@ -171,6 +196,8 @@ public class InitGame
         optionsPanel.AddChild(titulo);
         optionsPanel.AddChild(volumenLabel);
         optionsPanel.AddChild(volumen);
+        optionsPanel.AddChild(ambienteLabel);
+        optionsPanel.AddChild(ambiente);
         optionsPanel.AddChild(volver);
 
         optionsPanel.Visual.Visible = false;
@@ -214,7 +241,6 @@ public class InitGame
     }
 
     // Dibuja solamente el panel de opciones.
-    // Se puede utilizar tanto en el menú como durante el juego.
     public void DibujarPanelOpciones()
     {
         if (!_opcionesVisibles || _pixel == null ||

@@ -23,30 +23,113 @@ public static class SonidoManager
     // Diccionario que almacena los sonidos cargados.
     private static readonly Dictionary<string, SoundEffect> _efectos = new();
 
-    // Diccionario que almacena las instancias para poder detener los sonidos.
+    // Diccionario que almacena las instancias de los efectos.
     private static readonly Dictionary<string, SoundEffectInstance> _instancias = new();
 
-    // para regular el volumen en el menu de opciones
+    // Instancia independiente para el sonido ambiente.
+    private static SoundEffectInstance _ambiente;
+
+    // Volumen del ambiente.
+    private static float _volumenAmbiente = 1f;
+
+    // Modifica únicamente el volumen del ambiente.
+    public static float VolumenAmbiente
+    {
+        get => _volumenAmbiente;
+        set
+        {
+            _volumenAmbiente = MathHelper.Clamp(value, 0f, 1f);
+
+            if (_ambiente != null)
+            {
+                _ambiente.Volume = _volumenAmbiente;
+            }
+        }
+    }
+
+    // Volumen general de los efectos.
+    private static float _volumenEfectos = 1f;
+
+    // Modifica únicamente el volumen de los efectos.
     public static float Volumen
     {
-        get => SoundEffect.MasterVolume;
-        set => SoundEffect.MasterVolume = MathHelper.Clamp(value, 0f, 1f);
+        get => _volumenEfectos;
+        set
+        {
+            _volumenEfectos = MathHelper.Clamp(value, 0f, 1f);
+
+            foreach (var instancia in _instancias)
+            {
+                if (instancia.Key == "pasos")
+                {
+                    instancia.Value.Volume = _volumenEfectos * 0.54f;
+                }
+                else
+                {
+                    instancia.Value.Volume = _volumenEfectos;
+                }
+            }
+        }
     }
 
     public static void Cargar()
     {
-        // Carga todos los sonidos.
+        // Carga todos los efectos.
         _efectos["nota"] = GLobals.Content.Load<SoundEffect>("Sounds/sonido_nota");
         _efectos["escritorio"] = GLobals.Content.Load<SoundEffect>("Sounds/sonido_escritorio");
         _efectos["puerta"] = GLobals.Content.Load<SoundEffect>("Sounds/sonido_puerta");
         _efectos["puertabloqueada"] = GLobals.Content.Load<SoundEffect>("Sounds/sonido_puertabloqueada");
         _efectos["estatica"] = GLobals.Content.Load<SoundEffect>("Sounds/sonido_estatica");
+        _efectos["pasos"] = GLobals.Content.Load<SoundEffect>("Sounds/sonido_pasos");
+        _efectos["codigo"] = GLobals.Content.Load<SoundEffect>("Sounds/sonido_codigo");
+        _efectos["luz"] = GLobals.Content.Load<SoundEffect>("Sounds/sonido_luz");
 
-        // Crea una instancia para cada sonido.
-        // Esto permite reproducirlos y detenerlos individualmente.
+        // Crea una instancia para cada efecto.
         foreach (var sonido in _efectos)
         {
             _instancias[sonido.Key] = sonido.Value.CreateInstance();
+
+            if (sonido.Key == "pasos")
+            {
+                _instancias[sonido.Key].Volume = _volumenEfectos * 0.54f;
+            }
+            else
+            {
+                _instancias[sonido.Key].Volume = _volumenEfectos;
+            }
+        }
+
+        // Carga el sonido ambiente por separado.
+        SoundEffect sonidoAmbiente =
+            GLobals.Content.Load<SoundEffect>("Sounds/sonido_ambiental");
+
+        // Crea una instancia independiente.
+        _ambiente = sonidoAmbiente.CreateInstance();
+
+        // Configura la reproducción en loop.
+        _ambiente.IsLooped = true;
+        _ambiente.Volume = _volumenAmbiente;
+    }
+
+    // Inicia el ambiente durante la partida.
+    public static void IniciarAmbiente()
+    {
+        if (_ambiente != null)
+        {
+            if (_ambiente.State != SoundState.Playing)
+            {
+                _ambiente.Volume = _volumenAmbiente;
+                _ambiente.Play();
+            }
+        }
+    }
+
+    // Detiene el ambiente.
+    public static void DetenerAmbiente()
+    {
+        if (_ambiente != null)
+        {
+            _ambiente.Stop();
         }
     }
 
@@ -55,28 +138,20 @@ public static class SonidoManager
         // Reproducción normal: evita que los sonidos se solapen.
         if (!repite)
         {
-            // Comprueba que el sistema esté libre.
             if (!reproduciendo)
             {
-                // Busca el sonido solicitado.
                 if (_instancias.TryGetValue(nombre, out var instancia))
                 {
-                    // Establece el volumen.
-                    instancia.Volume = 1f;
+                    // Aplica el volumen de efectos.
+                    instancia.Volume = _volumenEfectos;
 
-                    // Reproduce el sonido una sola vez.
                     instancia.Play();
 
                     // Guarda la duración del sonido.
                     tiempo_sonido = _efectos[nombre].Duration.TotalSeconds;
 
-                    // Marca el sistema como ocupado.
                     reproduciendo = true;
-
-                    // Guarda qué sonido está ocupando el sistema.
                     audio_actual = nombre;
-
-                    // Guarda el último sonido reproducido.
                     anterior_audio = nombre;
                 }
                 else
@@ -88,15 +163,15 @@ public static class SonidoManager
         else
         {
             // Reproducción alternativa: no espera a que el sistema esté libre.
-            // Evita reproducir consecutivamente el mismo sonido.
             if (nombre != anterior_audio)
             {
                 if (_instancias.TryGetValue(nombre, out var instancia))
                 {
-                    instancia.Volume = 0.3f;
+                    // Mantiene el volumen reducido de estos sonidos.
+                    instancia.Volume = _volumenEfectos * 0.3f;
+
                     instancia.Play();
 
-                    // Actualiza el último sonido, pero no modifica audio_actual.
                     anterior_audio = nombre;
                 }
                 else
@@ -109,14 +184,11 @@ public static class SonidoManager
 
     public static void detener(string nombre)
     {
-        // Busca la instancia del sonido que queremos detener.
         if (_instancias.TryGetValue(nombre, out var instancia))
         {
-            // Detiene el sonido inmediatamente.
             instancia.Stop();
 
-            // Si era el sonido que ocupaba el sistema normal,
-            // libera el sistema para permitir reproducir otro.
+            // Libera el sistema de reproducción normal.
             if (nombre == audio_actual)
             {
                 reproduciendo = false;
@@ -124,7 +196,7 @@ public static class SonidoManager
                 audio_actual = "";
             }
 
-            // Si era el último sonido, permite volver a reproducirlo.
+            // Permite volver a reproducir el último sonido.
             if (nombre == anterior_audio)
             {
                 anterior_audio = "";
@@ -136,12 +208,25 @@ public static class SonidoManager
         }
     }
 
+    // Reproduce los pasos sin reiniciarlos en cada actualización.
+    public static void Pasos()
+    {
+        if (_instancias.TryGetValue("pasos", out var instancia))
+        {
+            instancia.Volume = _volumenEfectos * 0.54f;
+
+            if (instancia.State != SoundState.Playing)
+            {
+                instancia.Play();
+            }
+        }
+    }
+
     public static void Update(GameTime gameTime)
     {
         // Comprueba si hay un sonido ocupando el sistema normal.
         if (reproduciendo)
         {
-            // Descuenta el tiempo transcurrido.
             tiempo_sonido -= gameTime.ElapsedGameTime.TotalSeconds;
 
             // Cuando termina, libera el sistema.

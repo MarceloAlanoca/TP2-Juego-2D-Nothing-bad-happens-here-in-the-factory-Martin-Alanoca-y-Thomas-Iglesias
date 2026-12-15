@@ -7,6 +7,7 @@ using Gum.Converters;
 using RenderingLibrary.Graphics;
 using Gum.Forms.DefaultVisuals.V3;
 using Nothing_bad_happens_here_in_the_factory.Models;
+using MonoGameLibrary;
 
 namespace Nothing_bad_happens_here_in_the_factory;
 
@@ -188,6 +189,7 @@ public class juegoCodigo
         // Seleccionar un número con E.
         if (Apretada(Keys.E))
         {
+            SonidoManager.Reproducir("codigo");
             string[] numeros =
             {
                 "1", "2", "3",

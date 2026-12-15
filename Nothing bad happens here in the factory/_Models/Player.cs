@@ -47,17 +47,19 @@ public class Player
         var anterior = _position;
 
        if (InputManager.Moving)
-{
-    Vector2 direccion = InputManager.Direction;
+        {
+            Vector2 direccion = InputManager.Direction;
 
-    // Impedir el movimiento vertical.
-    direccion.Y = 0;
+            // Impedir el movimiento vertical.
+            direccion.Y = 0;
 
-    if (direccion != Vector2.Zero)
-    {
-        _position += Vector2.Normalize(direccion) * _speed * GLobals.TotalSeconds;
-    }
-}
+            if (direccion != Vector2.Zero)
+            {
+                _position += Vector2.Normalize(direccion) * _speed * GLobals.TotalSeconds;
+            }
+            SonidoManager.Pasos();
+        }
+        else SonidoManager.detener("pasos");
         // colisiones con los muros del escenario
         Hitbox.Actualizar(_position);
         foreach (var muro in mapa.Muros)

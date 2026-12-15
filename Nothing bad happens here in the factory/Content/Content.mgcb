@@ -377,6 +377,20 @@
 /processorParam:Version=3.8.6.1
 /build:Fondos/Vestuarios/Vestidores.png
 
+#begin Sounds/sonido_ambiental.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_ambiental.wav
+
+#begin Sounds/sonido_codigo.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_codigo.wav
+
 #begin Sounds/sonido_escritorio.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -391,12 +405,33 @@
 /processorParam:Version=3.8.6.1
 /build:Sounds/sonido_estatica.wav
 
+#begin Sounds/sonido_luz.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_luz.wav
+
+#begin Sounds/sonido_menu.mp3
+/importer:Mp3Importer
+/processor:SongProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_menu.mp3
+
 #begin Sounds/sonido_nota.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /processorParam:Version=3.8.6.1
 /build:Sounds/sonido_nota.wav
+
+#begin Sounds/sonido_pasos.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.6.1
+/build:Sounds/sonido_pasos.wav
 
 #begin Sounds/sonido_puerta.wav
 /importer:WavImporter
