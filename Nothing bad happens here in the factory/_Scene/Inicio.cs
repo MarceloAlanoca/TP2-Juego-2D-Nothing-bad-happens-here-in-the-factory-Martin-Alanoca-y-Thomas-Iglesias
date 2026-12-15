@@ -235,7 +235,7 @@ public class InitGame
         GLobals.SpriteBatch.Draw(
             _pixel,
             new Rectangle(x, y, ancho, alto),
-            new Color(120, 95, 65)
+            new Color(154, 151, 81)
         );
     }
 

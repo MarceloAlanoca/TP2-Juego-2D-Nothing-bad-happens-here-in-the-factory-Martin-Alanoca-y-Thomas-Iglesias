@@ -52,6 +52,19 @@
 /processorParam:Version=3.8.6.1
 /build:Assets/CajaFusibles.png
 
+#begin Assets/cartel_codigo.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.6.1
+/build:Assets/cartel_codigo.png
+
 #begin Assets/Guard.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -117,6 +130,45 @@
 /processorParam:Version=3.8.6.1
 /build:Assets/nota.png
 
+#begin Assets/palanca_alta.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.6.1
+/build:Assets/palanca_alta.png
+
+#begin Assets/palanca_baja.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.6.1
+/build:Assets/palanca_baja.png
+
+#begin Assets/panel.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.6.1
+/build:Assets/panel.png
+
 #begin Fondos/Elec/SalaElec_1.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -127,7 +179,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/processorParam:Version=3.8.5.1
+/processorParam:Version=3.8.6.1
 /build:Fondos/Elec/SalaElec_1.png
 
 #begin Fondos/Elec/SalaElec_2-Sheet.png
@@ -205,7 +257,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/processorParam:Version=3.8.5.1
+/processorParam:Version=3.8.6.1
 /build:Fondos/Recepcion.png
 
 #begin Fondos/Sala_T/Cuarto_1.png
@@ -322,7 +374,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/processorParam:Version=3.8.5.1
+/processorParam:Version=3.8.6.1
 /build:Fondos/Vestuarios/Vestidores.png
 
 #begin Sounds/sonido_escritorio.wav

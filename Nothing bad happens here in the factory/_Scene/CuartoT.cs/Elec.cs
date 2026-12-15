@@ -12,5 +12,6 @@ public class Elec : Scene
 
         Mapa.AgregarMurosLaterales();
         Mapa.AgregarPuerta("CuartoT", new Rectangle(450, 300, 118, 257));
+        Mapa.AgregarZona("palancas", new Rectangle(200, 300, 118, 257));
     }
 }

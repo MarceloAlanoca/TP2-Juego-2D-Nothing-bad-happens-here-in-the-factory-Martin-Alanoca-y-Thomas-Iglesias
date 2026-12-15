@@ -124,6 +124,18 @@ public class Iluminacion : IDisposable
         // Derecha
         sb.Draw(_pixel, new Rectangle(der, arr, pantalla.Right - der, aba - arr), cielo);
     }
+    // Restaura progresivamente la iluminación normal.
+    public void Restaurar(GameTime gameTime)
+    {
+        Oscuridad = MathHelper.Lerp(
+            Oscuridad,
+            0f,
+            (float)gameTime.ElapsedGameTime.TotalSeconds * 2f
+        );
+
+        if (Oscuridad < 0.01f)
+            Oscuridad = 0f;
+    }
 
     public void Dispose()
     {

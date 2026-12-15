@@ -13,7 +13,7 @@ public class CuartoT : Scene
 
         Mapa.AgregarMurosLaterales();
         Mapa.AgregarPuerta("salida", new Rectangle(300, 300, 118, 257));
-        Mapa.AgregarPuerta("???", new Rectangle(890, 300, 118, 257));
+        Mapa.AgregarZona("panel", new Rectangle(890, 300, 118, 257));
         Mapa.AgregarPuerta("elec", new Rectangle(1520, 400, 118, 257));
 
     }
