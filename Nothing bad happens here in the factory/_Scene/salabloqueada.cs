@@ -1,3 +1,4 @@
+
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGameLibrary;
@@ -7,40 +8,49 @@ namespace Nothing_bad_happens_here_in_the_factory;
 
 public class SalaBloqueada : Scene
 {
-    private Texture2D _cajaFusibles;
-    private Rectangle muro = new Rectangle(700, 320, 100, 170);
-    public Rectangle LlaveRect =  new Rectangle(1000, 320, 100, 170);
+    private Texture2D maquina;
+
+    // Posición de la llave que aparece al romper la máquina.
+    public Rectangle LlaveRect = new Rectangle(120, 410, 100, 170);
+
+    // Evita crear varias veces la zona de la llave.
+    private bool _llaveCreada = false;
+
     public override void Cargar()
     {
-        _cajaFusibles = GLobals.Content.Load<Texture2D>("Assets/CajaFusibles");
+        Mapa.Cargar(new int[,] { { 1 } }, "Fondos", "SalaBloqueada");
 
-        Mapa.Cargar(
-            new int[,] { { 1, 2 } },
-            "Fondos/SalaMaq", "SalaMaquinas_1", "SalaMaquinas_2");
-        
+        maquina = GLobals.Content.Load<Texture2D>("Assets/maquinaconllave");
 
         Mapa.AgregarMurosLaterales();
-        Mapa.AgregarPuerta("salida", new Rectangle(500, 240, 118, 257));
-        Mapa.AgregarZona("cables", new Rectangle(600, 320, 100, 170));
-        Mapa.AgregarZona("llave", LlaveRect);
-        Mapa.AgregarMuro(muro);
+
+        Mapa.AgregarZona("maquina", new Rectangle(100, 300, 100, 257));
+
+        Mapa.AgregarPuerta("CuartoT", new Rectangle(540, 300, 118, 257));
     }
-    public void DibujarCajaFusibles(SpriteBatch sb, Viewport viewport)
-{
-    int ancho = 500;
-    int alto = 400;
 
-    int x = (viewport.Width - ancho) / 2;
-    int y = (viewport.Height - alto) / 2;
-
-    sb.Draw(
-        _cajaFusibles,
-        new Rectangle(x, y, ancho, alto),
-        Color.White
-    );
-}
-public void eliminarMuro()
+    // Crea la zona de interacción cuando se rompe la máquina.
+    public void CrearLlave()
     {
-            Mapa.eliminarMuro(muro);
+        if (!_llaveCreada)
+        {
+            Mapa.AgregarZona("llaveMaquina", LlaveRect);
+            _llaveCreada = true;
+        }
+    }
+
+    public void Draw(SpriteBatch sb, bool maquinaRota, bool llaveRecogida, Texture2D llave)
+    {
+        // Si la máquina todavía no está rota, se dibuja.
+        if (!maquinaRota)
+        {
+            sb.Draw(maquina, new Rectangle(80, 310, 118, 257), Color.White);
+        }
+        // La llave aparece después de romper la máquina.
+        // Cuando se recoge, deja de dibujarse.
+        else if (!llaveRecogida)
+        {
+            sb.Draw(llave, LlaveRect, Color.White);
+        }
     }
 }

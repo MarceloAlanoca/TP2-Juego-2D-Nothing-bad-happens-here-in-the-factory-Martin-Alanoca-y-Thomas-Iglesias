@@ -104,6 +104,32 @@
 /processorParam:Version=3.8.6.1
 /build:Assets/Llave_oficina.png
 
+#begin Assets/maquinaconllave.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.6.1
+/build:Assets/maquinaconllave.png
+
+#begin Assets/martillo.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.6.1
+/build:Assets/martillo.png
+
 #begin Assets/nota_contenido.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -208,7 +234,7 @@
 /processorParam:Version=3.8.6.1
 /build:Fondos/FondoDerrota.png
 
-#begin Fondos/FondoGanar.png
+#begin Fondos/FondoGanar.jpg
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -219,7 +245,7 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /processorParam:Version=3.8.6.1
-/build:Fondos/FondoGanar.png
+/build:Fondos/FondoGanar.jpg
 
 #begin Fondos/FondoInicio.png
 /importer:TextureImporter
@@ -325,6 +351,19 @@
 /processorParam:Version=3.8.6.1
 /build:Fondos/Sala_T/Puerta-Sheet.png
 
+#begin Fondos/SalaBloqueada.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.6.1
+/build:Fondos/SalaBloqueada.png
+
 #begin Fondos/SalaMaq/SalaMaquinas_1.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -377,12 +416,12 @@
 /processorParam:Version=3.8.6.1
 /build:Fondos/Vestuarios/Vestidores.png
 
-#begin Sounds/sonido_ambiental.wav
-/importer:WavImporter
-/processor:SoundEffectProcessor
+#begin Sounds/sonido_ambiental.ogg
+/importer:OggImporter
+/processor:SongProcessor
 /processorParam:Quality=Best
 /processorParam:Version=3.8.6.1
-/build:Sounds/sonido_ambiental.wav
+/build:Sounds/sonido_ambiental.ogg
 
 #begin Sounds/sonido_codigo.wav
 /importer:WavImporter

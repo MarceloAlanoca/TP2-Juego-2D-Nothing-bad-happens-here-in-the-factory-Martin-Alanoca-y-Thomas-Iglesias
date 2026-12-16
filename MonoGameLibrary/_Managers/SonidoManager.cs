@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
+using Microsoft.Xna.Framework.Media;
 
 namespace MonoGameLibrary;
 
@@ -26,8 +27,8 @@ public static class SonidoManager
     // Diccionario que almacena las instancias de los efectos.
     private static readonly Dictionary<string, SoundEffectInstance> _instancias = new();
 
-    // Instancia independiente para el sonido ambiente.
-    private static SoundEffectInstance _ambiente;
+    // Canción que se utiliza como sonido ambiente.
+    private static Song _ambiente;
 
     // Volumen del ambiente.
     private static float _volumenAmbiente = 1f;
@@ -39,11 +40,7 @@ public static class SonidoManager
         set
         {
             _volumenAmbiente = MathHelper.Clamp(value, 0f, 1f);
-
-            if (_ambiente != null)
-            {
-                _ambiente.Volume = _volumenAmbiente;
-            }
+            MediaPlayer.Volume = _volumenAmbiente;
         }
     }
 
@@ -99,38 +96,29 @@ public static class SonidoManager
             }
         }
 
-        // Carga el sonido ambiente por separado.
-        SoundEffect sonidoAmbiente =
-            GLobals.Content.Load<SoundEffect>("Sounds/sonido_ambiental");
+        // Carga el sonido ambiente como Song.
+        _ambiente = GLobals.Content.Load<Song>("Sounds/sonido_ambiental");
 
-        // Crea una instancia independiente.
-        _ambiente = sonidoAmbiente.CreateInstance();
-
-        // Configura la reproducción en loop.
-        _ambiente.IsLooped = true;
-        _ambiente.Volume = _volumenAmbiente;
+        // Configura la reproducción en bucle.
+        MediaPlayer.IsRepeating = true;
+        MediaPlayer.Volume = _volumenAmbiente;
     }
 
     // Inicia el ambiente durante la partida.
     public static void IniciarAmbiente()
     {
-        if (_ambiente != null)
+        if (_ambiente != null && MediaPlayer.State != MediaState.Playing)
         {
-            if (_ambiente.State != SoundState.Playing)
-            {
-                _ambiente.Volume = _volumenAmbiente;
-                _ambiente.Play();
-            }
+            MediaPlayer.Volume = _volumenAmbiente;
+            MediaPlayer.IsRepeating = true;
+            MediaPlayer.Play(_ambiente);
         }
     }
 
     // Detiene el ambiente.
     public static void DetenerAmbiente()
     {
-        if (_ambiente != null)
-        {
-            _ambiente.Stop();
-        }
+        MediaPlayer.Stop();
     }
 
     public static void Reproducir(string nombre, bool repite = false)

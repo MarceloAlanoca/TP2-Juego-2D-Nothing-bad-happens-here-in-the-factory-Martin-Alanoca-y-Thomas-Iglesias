@@ -8,6 +8,9 @@ using MonoGameLibrary;
 using Nothing_bad_happens_here_in_the_factory.Models;
 using MonoGameGum;
 using Gum.Forms.Controls;
+using Gum.Converters;
+using Gum.Forms.DefaultVisuals.V3;
+using RenderingLibrary.Graphics;
 using Microsoft.Xna.Framework.Content;
 
 namespace Nothing_bad_happens_here_in_the_factory._Managers;
@@ -35,6 +38,19 @@ public class GameManager
     private Texture2D llaveOficina;
     private bool _tieneLlave = false;
 
+    // ---------------- Segunda llave: máquina ----------------
+
+    private bool _tieneLlaveMaquina = false;
+
+    // ---------------- Martillo ----------------
+
+    private Texture2D martillo;
+    private bool _tieneMartillo = false;
+
+    // ---------------- Máquina de SalaBloqueada ----------------
+
+    private bool _maquinaRota = false;
+
     // ---------------- Nota del vestuario ----------------
 
     private Texture2D nota;
@@ -44,8 +60,13 @@ public class GameManager
     private bool notaActiva;
     private bool codigoCompleto;
 
-    private bool _puertaOficinaAbierta;
+    private bool _puertaElecAbierta;
     private readonly Rectangle _rectPuertaOficina = new Rectangle(40, 240, 118, 257);
+
+    // ---------------- Mensaje de la máquina ----------------
+
+    private Label mensajeMaquina;
+    private float tiempoMensajeMaquina = 0;
 
     // ---------------- Minijuegos ----------------
 
@@ -95,7 +116,6 @@ public class GameManager
         _inicio.OnVolverOpciones = CerrarOpciones;
 
         _victoria = new PantallaVictoria();
-        _victoria.OnRejugar = IniciarJuego;
 
         _derrota = new PantallaDerrota();
         _derrota.OnRejugar = IniciarJuego;
@@ -103,22 +123,80 @@ public class GameManager
         SonidoManager.Cargar();
     }
 
+    // Crear el mensaje con Gum.
+    private void CrearMensaje()
+    {
+        if (mensajeMaquina != null)
+            return;
+
+        mensajeMaquina = new Label();
+        mensajeMaquina.Text = "se ha desbloqueado una puerta...";
+
+        var labelVisual = (LabelVisual)mensajeMaquina.Visual;
+        labelVisual.FontScale = 1.5f;
+        labelVisual.Color = Color.White;
+
+        mensajeMaquina.Visual.Width = 700;
+        mensajeMaquina.Visual.Height = 100;
+
+        mensajeMaquina.Visual.XOrigin = HorizontalAlignment.Center;
+        mensajeMaquina.Visual.YOrigin = VerticalAlignment.Center;
+
+        mensajeMaquina.Visual.XUnits = GeneralUnitType.PixelsFromMiddle;
+        mensajeMaquina.Visual.YUnits = GeneralUnitType.PixelsFromMiddle;
+
+        mensajeMaquina.Visual.X = 350;
+        mensajeMaquina.Visual.Y = 0;
+
+        mensajeMaquina.Visual.AddToRoot();
+
+        mensajeMaquina.Visual.Visible = false;
+    }
+
+    // Mostrar el mensaje durante unos segundos.
+    private void MostrarMensaje(string mensaje)
+    {
+        mensajeMaquina.Text = mensaje;
+        mensajeMaquina.Visual.Visible = true;
+
+        tiempoMensajeMaquina = 3f;
+    }
+
+    // Actualizar el tiempo del mensaje.
+    private void ActualizarMensajeMaquina(GameTime gt)
+    {
+        if (tiempoMensajeMaquina > 0)
+        {
+            tiempoMensajeMaquina -= (float)gt.ElapsedGameTime.TotalSeconds;
+
+            if (tiempoMensajeMaquina <= 0)
+            {
+                tiempoMensajeMaquina = 0;
+                mensajeMaquina.Visual.Visible = false;
+            }
+        }
+    }
+
     // Empieza o reinicia la partida.
     private void IniciarJuego()
     {
         _inicio.Ocultar();
-        _victoria.Ocultar();
         _derrota.Ocultar();
 
         LimpiarAvisos();
 
+        CrearMensaje();
+
+        mensajeMaquina.Visual.Visible = false;
+        tiempoMensajeMaquina = 0;
+
         // Escenario inicial.
-        _escenario = new CuartoT();
+        _escenario = new CuartoT(codigoCompleto);
         _escenario.Cargar();
 
         _mapa = _escenario.Mapa;
 
-        _player = new Player(new Vector2(200, 440), _mapa);
+        _player = new Player(new Vector2(860, 440), _mapa);
 
         // Crear los minijuegos.
         _cables = new juegoCables();
@@ -127,16 +205,21 @@ public class GameManager
 
         // Cargar texturas.
         llaveOficina = GLobals.Content.Load<Texture2D>("Assets/Llave_oficina");
+        martillo = GLobals.Content.Load<Texture2D>("Assets/martillo");
         nota = GLobals.Content.Load<Texture2D>("Assets/nota");
         panel = GLobals.Content.Load<Texture2D>("Assets/panel");
         cartel_codigo = GLobals.Content.Load<Texture2D>("Assets/cartel_codigo");
 
         // Reiniciar progreso.
         _tieneLlave = false;
+        _tieneLlaveMaquina = false;
+        _tieneMartillo = false;
+        _maquinaRota = false;
+
         notaVista = false;
         codigoCompleto = false;
         notaActiva = false;
-        _puertaOficinaAbierta = false;
+        _puertaElecAbierta = false;
 
         _palancaAbierta = false;
         luzRestaurada = false;
@@ -149,7 +232,7 @@ public class GameManager
         }
 
         _puertaUsada = null;
-        _puertaOrigen = "maquinas";
+        _puertaOrigen = "CuartoT";
 
         _bloqueoPuertas = 0.5f;
 
@@ -181,8 +264,6 @@ public class GameManager
         notaActiva = false;
 
         _estado = Estado.Victoria;
-
-        _victoria.Mostrar();
     }
 
     private void Perder()
@@ -229,7 +310,26 @@ public class GameManager
 
         SonidoManager.Update(gt);
 
+        // Actualizar el tiempo del mensaje.
+        ActualizarMensajeMaquina(gt);
+
         KeyboardState teclado = Keyboard.GetState();
+
+        // Enter reinicia el juego desde la pantalla de victoria.
+        if (_estado == Estado.Victoria)
+        {
+            bool presionoEnter =
+                teclado.IsKeyDown(Keys.Enter) &&
+                _tecladoAnterior.IsKeyUp(Keys.Enter);
+
+            if (presionoEnter)
+            {
+                IniciarJuego();
+            }
+
+            _tecladoAnterior = teclado;
+            return;
+        }
 
         bool presionoEsc =
             teclado.IsKeyDown(Keys.Escape) &&
@@ -252,6 +352,7 @@ public class GameManager
         }
 
         // ---------------- Minijuego de código ----------------
+
         if (codigoPuerta)
         {
             SonidoManager.detener("pasos");
@@ -278,10 +379,9 @@ public class GameManager
                 codigoCompleto = true;
                 SonidoManager.Reproducir("escritorio");
                 _juegoCodigo.Cerrar();
-
                 _mapa.Zonas.Remove("panel");
-
-                _mapa.AgregarPuerta("panel", new Rectangle(890, 300, 118, 257));
+                CambiarEscenario(new SalaBloqueada(), new Vector2(400, 440));
+                _puertaOrigen = "SalaBloqueada";
             }
 
             _tecladoAnterior = teclado;
@@ -295,7 +395,8 @@ public class GameManager
         if (_palancaAbierta)
         {
             SonidoManager.detener("pasos");
-            SonidoManager.Reproducir("escritorio",true);
+            SonidoManager.Reproducir("escritorio", true);
+
             bool presionoEnter =
                 teclado.IsKeyDown(Keys.Enter) &&
                 _tecladoAnterior.IsKeyUp(Keys.Enter);
@@ -361,7 +462,7 @@ public class GameManager
                 _cables.Update(teclado, _tecladoAnterior, opcionesAbiertas);
             }
 
-            // Al completar los cables se elimina el muro y se cierra la caja.
+            // Al completar los cables se elimina el muro.
             if (_cables.JuegoCompletado)
             {
                 if (_escenario is SalaMaq s)
@@ -427,7 +528,17 @@ public class GameManager
             {
                 if (nombre == "vestuario" && !_tieneLlave)
                 {
-                    Console.WriteLine("La puerta está cerrada con llave.");
+                    MostrarMensaje("Esta puerta està cerrada");
+                    SonidoManager.Reproducir("puertabloqueada");
+                }
+                else if (nombre == "elec" && !_puertaElecAbierta)
+                {
+                    MostrarMensaje("Esta puerta està cerrada");
+                    SonidoManager.Reproducir("puertabloqueada");
+                }
+                else if (nombre == "jardin" && !_tieneLlaveMaquina)
+                {
+                    MostrarMensaje("Esta puerta està cerrada");
                     SonidoManager.Reproducir("puertabloqueada");
                 }
                 else
@@ -441,19 +552,22 @@ public class GameManager
 
         foreach (var (nombre, rect) in _mapa.Zonas)
         {
+            if ((nombre == "llave" && _tieneLlave) ||
+                (nombre == "martillo" && _tieneMartillo) ||
+                (nombre == "nota" && notaVista) ||
+                (nombre == "escritorio" && _puertaElecAbierta) ||
+                (nombre == "panel" && codigoCompleto) ||
+                (nombre == "palancas" && luzRestaurada) ||
+                (nombre == "maquina" && _maquinaRota) ||
+                (nombre == "llaveMaquina" && (!_maquinaRota || _tieneLlaveMaquina)))
+            {
+                botonNoVisible(nombre);
+                continue;
+            }
+
             if (!_botones.TryGetValue(nombre, out var boton))
             {
                 _botones[nombre] = boton = new BotonE();
-            }
-
-            if ((nombre == "llave" && _tieneLlave) ||
-                (nombre == "nota" && notaVista) ||
-                (nombre == "escritorio" && _puertaOficinaAbierta) ||
-                (nombre == "panel" && codigoCompleto) ||
-                (nombre == "palancas" && luzRestaurada))
-            {
-                boton.Update(false, Rectangle.Empty, 0);
-                continue;
             }
 
             bool intersecta = _player.Hitbox.Intersecta(rect);
@@ -480,6 +594,38 @@ public class GameManager
                 if (_botones.TryGetValue("cables", out var boton))
                 {
                     boton.Update(false, Rectangle.Empty, 0);
+                }
+            }
+        }
+
+        // ---------------- Máquina con llave ----------------
+
+        if (_escenario is SalaBloqueada salab &&
+            !_maquinaRota &&
+            salab.Mapa.Zonas.TryGetValue("maquina", out Rectangle maquina))
+        {
+            bool dentroZona = _player.Hitbox.Intersecta(maquina);
+
+            if (dentroZona && presionoE)
+            {
+                if (_tieneMartillo)
+                {
+                    // Romper la máquina.
+                    _maquinaRota = true;
+
+                    // Crear la zona de la llave recién ahora.
+                    salab.CrearLlave();
+
+                    MostrarMensaje("Has roto la maquina. ¡Encontraste una llave!");
+
+                    if (_botones.TryGetValue("maquina", out var botonMaquina))
+                    {
+                        botonMaquina.Update(false, Rectangle.Empty, 0);
+                    }
+                }
+                else
+                {
+                    MostrarMensaje("Necesito un martillo para romper la maquina");
                 }
             }
         }
@@ -522,7 +668,23 @@ public class GameManager
             }
         }
 
-        // ---------------- Recoger llave ----------------
+        // ---------------- Recoger segunda llave: máquina ----------------
+
+        if (_escenario is SalaBloqueada salaLlaveMaquina &&
+            _maquinaRota &&
+            !_tieneLlaveMaquina &&
+            presionoE &&
+            _player.Hitbox.Intersecta(salaLlaveMaquina.LlaveRect))
+        {
+            _tieneLlaveMaquina = true;
+
+            if (_botones.TryGetValue("llaveMaquina", out var botonLlaveMaquina))
+            {
+                botonLlaveMaquina.Update(false, Rectangle.Empty, 0);
+            }
+        }
+
+        // ---------------- Recoger llave de la oficina ----------------
 
         if (_escenario is SalaMaq salaLlave &&
             !_tieneLlave &&
@@ -534,6 +696,21 @@ public class GameManager
             if (_botones.TryGetValue("llave", out var botonLlave))
             {
                 botonLlave.Update(false, Rectangle.Empty, 0);
+            }
+        }
+
+        // ---------------- Recoger martillo ----------------
+
+        if (_escenario is SalaMaq salaMartillo &&
+            !_tieneMartillo &&
+            presionoE &&
+            _player.Hitbox.Intersecta(salaMartillo.MartilloZona))
+        {
+            _tieneMartillo = true;
+
+            if (_botones.TryGetValue("martillo", out var botonMartillo))
+            {
+                botonMartillo.Update(false, Rectangle.Empty, 0);
             }
         }
 
@@ -556,19 +733,15 @@ public class GameManager
         // ---------------- Escritorio ----------------
 
         if (_escenario is PlantaPB &&
-            !_puertaOficinaAbierta &&
+            !_puertaElecAbierta &&
             presionoE &&
             _mapa.Zonas.TryGetValue("escritorio", out Rectangle zonaEscritorio) &&
             _player.Hitbox.Intersecta(zonaEscritorio))
         {
             SonidoManager.Reproducir("escritorio");
 
-            _puertaOficinaAbierta = true;
-
-            _mapa.AgregarPuerta(
-                "CuartoT",
-                new Rectangle(_mapa.AnchoTotal - 130, 300, 118, 257)
-            );
+            _puertaElecAbierta = true;
+            MostrarMensaje("Se ha abierto una puerta...");
 
             if (_botones.TryGetValue("escritorio", out var botonEscritorio))
             {
@@ -588,6 +761,15 @@ public class GameManager
         }
 
         _tecladoAnterior = teclado;
+    }
+
+    // Ocultar el aviso E de una zona.
+    private void botonNoVisible(string nombre)
+    {
+        if (_botones.TryGetValue(nombre, out var boton))
+        {
+            boton.Update(false, Rectangle.Empty, 0);
+        }
     }
 
     // Actualizar botón E de una puerta.
@@ -628,13 +810,18 @@ public class GameManager
                 break;
 
             case "CuartoT":
-                CambiarEscenario(new CuartoT(), new Vector2(300, 440),_puertaOrigen);
+                CambiarEscenario(new CuartoT(codigoCompleto), new Vector2(400, 440), _puertaOrigen);
                 _puertaOrigen = "CuartoT";
                 break;
 
             case "elec":
                 CambiarEscenario(new Elec(), new Vector2(400, 440));
                 _puertaOrigen = "elec";
+                break;
+
+            case "SalaBloqueada":
+                CambiarEscenario(new SalaBloqueada(), new Vector2(400, 440));
+                _puertaOrigen = "SalaBloqueada";
                 break;
 
             case "fin":
@@ -647,7 +834,7 @@ public class GameManager
                     new Vector2(200, 440),
                     _puertaOrigen
                 );
-                _puertaOrigen="salida";
+                _puertaOrigen = "salida";
                 break;
         }
 
@@ -663,13 +850,20 @@ public class GameManager
     {
         LimpiarAvisos();
 
+        // Ocultar el mensaje al cambiar de habitación.
+        if (mensajeMaquina != null)
+        {
+            mensajeMaquina.Visual.Visible = false;
+            tiempoMensajeMaquina = 0;
+        }
+
         _escenario = nuevo;
 
         _escenario.Cargar();
 
         _mapa = _escenario.Mapa;
 
-        if (_escenario is PlantaPB && _puertaOficinaAbierta)
+        if (_escenario is PlantaPB && _puertaElecAbierta)
         {
             _mapa.AgregarPuerta(
                 "CuartoT",
@@ -763,9 +957,22 @@ public class GameManager
         {
             sb.Draw(llaveOficina, salaDibujo.LlaveRect, Color.White);
         }
-        if(_escenario is CuartoT pasillo && luzRestaurada)
-         {
-            sb.Draw(cartel_codigo, new Rectangle(470,20,270,150), Color.White);
+
+        // Martillo en el suelo.
+        if (_escenario is SalaMaq salaMartilloDibujo && !_tieneMartillo)
+        {
+            sb.Draw(martillo, salaMartilloDibujo.MartilloRect, Color.White);
+        }
+
+        if (_escenario is CuartoT pasillo && luzRestaurada)
+        {
+            sb.Draw(cartel_codigo, new Rectangle(470, 20, 270, 150), Color.White);
+        }
+
+        // Máquina o segunda llave.
+        if (_escenario is SalaBloqueada salab)
+        {
+            salab.Draw(sb, _maquinaRota, _tieneLlaveMaquina, llaveOficina);
         }
 
         _player.Draw();
@@ -782,10 +989,33 @@ public class GameManager
             new Vector2(centroJugador.X - _mapa.Camara, centroJugador.Y)
         );
 
-        // Mostrar llave.
-        if (_tieneLlave)
+        // Mostrar llave de la oficina en el inventario.
+        if (_tieneLlave && !notaVista)
         {
             sb.Draw(llaveOficina, new Rectangle(0, 40, 100, 170), Color.White);
+        }
+
+        // Mostrar segunda llave en el inventario.
+        if (_tieneLlaveMaquina)
+        {
+            sb.Draw(llaveOficina, new Rectangle(100, 40, 100, 170), Color.White);
+        }
+
+        // Mostrar martillo en el inventario.
+        if (_tieneMartillo)
+        {
+            int x;
+
+            if (_tieneLlave)
+            {
+                x = 50;
+            }
+            else
+            {
+                x = 10;
+            }
+
+            sb.Draw(martillo, new Rectangle(x, 40, 50, 70), Color.White);
         }
 
         // ---------------- Caja de fusibles ----------------
@@ -873,3 +1103,4 @@ public class GameManager
         sb.Begin(samplerState: SamplerState.PointClamp);
     }
 }
+

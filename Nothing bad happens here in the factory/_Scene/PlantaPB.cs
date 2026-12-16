@@ -20,6 +20,8 @@ public class PlantaPB : Scene
         Mapa.AgregarMurosLaterales();
         Mapa.AgregarPuerta("maquina",   new Rectangle(Mapa.AnchoTotal - 580, 240, 118, 257));
         Mapa.AgregarPuerta("vestuario", new Rectangle(Mapa.AnchoTotal - 330, 240, 118, 257));
+        Mapa.AgregarPuerta("jardin", new Rectangle(60, 400, 100, 90));
+        Mapa.AgregarPuerta("CuartoT",new Rectangle(Mapa.AnchoTotal - 130, 300, 118, 257));
         // Ajusta este valor para que quede sobre la puerta dibujada en el fondo.
 
         if (notaVista)
